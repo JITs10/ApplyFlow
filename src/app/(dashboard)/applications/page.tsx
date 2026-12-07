@@ -2,21 +2,12 @@ import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { StatusBadge } from '@/components/applications/StatusBadge'
 import { ApplicationFilters } from '@/components/applications/ApplicationFilters'
 import { PaginationControls } from '@/components/applications/PaginationControls'
-import { formatDate } from '@/lib/utils'
-import { Plus, Briefcase, ChevronRight, SearchX, Download, Sparkles, Kanban } from 'lucide-react'
+import { Plus, SearchX, Download, Sparkles, Kanban } from 'lucide-react'
 import { seedDemoDataAction } from '@/actions/demo'
 import { ImportApplicationsDialog } from '@/components/applications/ImportApplicationsDialog'
+import { ApplicationsTable, type ApplicationListItem } from '@/components/applications/ApplicationsTable'
 import type { ApplicationStatus, Prisma } from '@prisma/client'
 
 export const metadata = {
@@ -107,6 +98,18 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE)
 
+  const serializedApplications: ApplicationListItem[] = applications.map((app) => ({
+    id: app.id,
+    company: app.company,
+    jobTitle: app.jobTitle,
+    platform: app.platform ?? null,
+    status: app.status,
+    applicationDate: app.applicationDate ? app.applicationDate.toISOString() : null,
+    location: app.location ?? null,
+    workMode: app.workMode ?? null,
+    nextFollowUpAt: app.nextFollowUpAt ? app.nextFollowUpAt.toISOString() : null,
+  }))
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -195,69 +198,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
             </div>
           ) : (
             <>
-              <div className="rounded-xl border bg-card">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Company & Role</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="hidden md:table-cell">Applied Date</TableHead>
-                      <TableHead className="hidden lg:table-cell">Location</TableHead>
-                      <TableHead className="hidden sm:table-cell">Next Follow-up</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {applications.map((app) => (
-                      <TableRow key={app.id}>
-                        <TableCell>
-                          <Link
-                            href={`/applications/${app.id}`}
-                            className="font-medium hover:underline flex items-center gap-2.5"
-                          >
-                            <span className="w-6 h-6 rounded bg-muted border font-mono font-bold text-[10px] flex items-center justify-center shrink-0">
-                              {app.company.charAt(0).toUpperCase()}
-                            </span>
-                            <div className="min-w-0">
-                              <span className="font-semibold text-foreground block truncate">{app.company}</span>
-                              <span className="text-xs text-muted-foreground block truncate">
-                                {app.jobTitle}
-                                {app.platform ? ` • ${app.platform}` : ''}
-                              </span>
-                            </div>
-                          </Link>
-                        </TableCell>
-
-                        <TableCell>
-                          <StatusBadge status={app.status} />
-                        </TableCell>
-
-                        <TableCell className="hidden md:table-cell text-muted-foreground text-xs font-mono">
-                          {formatDate(app.applicationDate)}
-                        </TableCell>
-
-                        <TableCell className="hidden lg:table-cell text-muted-foreground text-xs">
-                          {app.location || '—'}
-                          {app.workMode && ` (${app.workMode})`}
-                        </TableCell>
-
-                        <TableCell className="hidden sm:table-cell text-muted-foreground text-xs font-mono">
-                          {formatDate(app.nextFollowUpAt)}
-                        </TableCell>
-
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/applications/${app.id}`}>
-                              <span className="sr-only sm:not-sr-only sm:mr-1">View</span>
-                              <ChevronRight className="h-4 w-4" />
-                            </Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <ApplicationsTable applications={serializedApplications} />
 
               <PaginationControls
                 currentPage={pageParam}

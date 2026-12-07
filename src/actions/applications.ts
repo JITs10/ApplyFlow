@@ -181,6 +181,38 @@ export async function deleteApplication(id: string) {
   return { success: true }
 }
 
+export async function deleteApplications(ids: string[]) {
+  const user = await requireUser()
+  if (isGuestUser(user.email)) {
+    return {
+      success: false,
+      error: 'GUEST_MODE_RESTRICTED',
+      message: 'You are currently exploring in Demo Guest Mode. Sign in with GitHub to delete applications.',
+    }
+  }
+
+  const cleanIds = Array.from(
+    new Set(ids.map((id) => id.trim()).filter(Boolean))
+  ).slice(0, 200)
+
+  if (cleanIds.length === 0) {
+    return { success: false, error: 'No applications selected.' }
+  }
+
+  const result = await db.application.deleteMany({
+    where: {
+      id: { in: cleanIds },
+      userId: user.id,
+    },
+  })
+
+  revalidatePath('/applications')
+  revalidatePath('/dashboard')
+  revalidatePath('/kanban')
+  revalidatePath('/calendar')
+  return { success: true, deletedCount: result.count }
+}
+
 export async function updateApplicationStatus(id: string, status: ApplicationStatus) {
   const user = await requireUser()
   if (isGuestUser(user.email)) {
