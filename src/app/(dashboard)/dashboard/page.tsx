@@ -6,6 +6,7 @@ import { StatsGrid } from '@/components/dashboard/StatsGrid'
 import { RecentApplications } from '@/components/dashboard/RecentApplications'
 import { UpcomingEvents } from '@/components/dashboard/UpcomingEvents'
 import { seedDemoDataAction, clearDemoDataAction } from '@/actions/demo'
+import { ImportApplicationsDialog } from '@/components/applications/ImportApplicationsDialog'
 import { Plus, AlertCircle, Calendar, Sparkles, Trash2, ArrowRight } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 
@@ -157,7 +158,9 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <ImportApplicationsDialog triggerVariant="outline" />
+
           <Button asChild className="gap-2">
             <Link href="/applications/new">
               <Plus className="h-4 w-4" />
@@ -176,12 +179,17 @@ export default async function DashboardPage() {
           <div className="space-y-2 max-w-md mx-auto">
             <h2 className="text-lg font-bold tracking-tight">No Applications Yet</h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Start tracking where you applied, upcoming interviews, and tailored resumes. 
-              Add your first job application, or load 3 sample roles to see how it works.
+              Start tracking where you applied, upcoming interviews, and tailored resumes.
+              Import an existing CSV or Google Sheet, add a job manually, or load 3 sample roles.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-2">
+            <ImportApplicationsDialog
+              triggerVariant="outline"
+              triggerLabel="Import CSV / Google Sheet"
+            />
+
             <form action={seedDemoDataAction}>
               <Button type="submit" variant="secondary" className="gap-2 text-xs">
                 <Sparkles className="w-3.5 h-3.5" />

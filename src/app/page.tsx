@@ -14,6 +14,7 @@ import {
   Database,
   EyeOff,
   Sparkles,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { InteractiveProductPreview } from '@/components/landing/InteractiveProductPreview'
@@ -169,6 +170,10 @@ export default async function HomePage() {
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-muted-foreground mt-8 font-mono">
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/60 bg-muted/30 shadow-xs">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              1-Click CSV &amp; Google Sheet Import
+            </span>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/60 bg-muted/30 shadow-xs">
               <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               Visual Stage Tracking
             </span>
@@ -216,7 +221,7 @@ export default async function HomePage() {
                 </div>
                 <h3 className="font-semibold text-base text-foreground">Messy, Outdated Spreadsheets</h3>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  A spreadsheet starts clean, but quickly becomes cluttered. Columns get messy, dates slip, and updating it feels like homework. ApplyFlow gives you a clean visual board where moving an application takes one click.
+                  A spreadsheet starts clean, but quickly becomes cluttered. Import your existing CSV or public Google Sheet in seconds with automatic column mapping, and manage every stage in one click.
                 </p>
               </div>
 
@@ -302,13 +307,13 @@ export default async function HomePage() {
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" aria-hidden="true" />
               <div className="text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-muted/80 border border-border/60 flex items-center justify-center shadow-xs">
-                  <Download className="w-3.5 h-3.5 text-foreground" aria-hidden="true" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-foreground" aria-hidden="true" />
                 </div>
-                <span>NO LOCK-IN</span>
+                <span>INSTANT MIGRATION &amp; PORTABILITY</span>
               </div>
-              <h3 className="font-semibold text-base text-foreground">Your Data Stays Yours (1-Click Export)</h3>
+              <h3 className="font-semibold text-base text-foreground">Import CSV &amp; Google Sheets + 1-Click Export</h3>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                No subscription paywalls to get your information out. Download your entire job search history to an Excel/CSV file anytime with a single click.
+                Already tracking in a spreadsheet? Upload a CSV or paste a public Google Sheet link to auto-detect headers, preview edits, and skip duplicates—plus export everything back to CSV anytime with zero lock-in.
               </p>
             </div>
           </div>
@@ -379,6 +384,14 @@ export default async function HomePage() {
                       </td>
                       <td className="p-4 text-muted-foreground">Text rows only</td>
                       <td className="p-4 text-muted-foreground">Cluttered interfaces</td>
+                    </tr>
+                    <tr>
+                      <td className="p-4 font-medium text-foreground">Spreadsheet &amp; Sheet Import</td>
+                      <td className="p-4 font-semibold text-emerald-500 bg-primary/5 border-x border-border/80">
+                        Auto-map CSV &amp; Public Google Sheets
+                      </td>
+                      <td className="p-4 text-muted-foreground">Already a static sheet</td>
+                      <td className="p-4 text-muted-foreground">Manual entry or paid add-ons</td>
                     </tr>
                     <tr>
                       <td className="p-4 font-medium text-foreground">Data Export &amp; Portability</td>
@@ -468,10 +481,10 @@ export default async function HomePage() {
               <div className="p-5 rounded-xl border border-border/80 bg-gradient-to-b from-card to-card/70 surface-depth space-y-2 card-interactive hover:border-foreground/30 relative overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" aria-hidden="true" />
                 <h3 className="font-semibold text-foreground text-sm">
-                  Can I export my data or delete my account?
+                  Can I import an existing spreadsheet, export my data, or delete my account?
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Yes. You can download your entire application history into an Excel/CSV or JSON file at any time with a single click from the Settings page. You can also delete your account and all associated resumes permanently.
+                  Yes. You can import up to 200 applications at once from a CSV file or public Google Sheet link (with inline preview editing and duplicate detection), download your entire application history to CSV anytime, or delete your account permanently.
                 </p>
               </div>
 

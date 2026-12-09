@@ -21,6 +21,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { showGuestSignInWarning, GUEST_RESTRICTION_ERROR } from '@/lib/guest-warning'
+import { ImportApplicationsDialog } from '@/components/applications/ImportApplicationsDialog'
 import Link from 'next/link'
 import { ArrowLeft, Loader2, Calendar, FileText, Sparkles } from 'lucide-react'
 
@@ -159,20 +160,30 @@ export function ApplicationForm({
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center gap-3 pb-2 border-b">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href={isEditing && initialData?.id ? `/applications/${initialData.id}` : '/applications'}>
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isEditing ? 'Edit Application' : 'Add New Application'}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {isEditing ? 'Update the details for this application.' : 'Save a new job application to your tracker.'}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href={isEditing && initialData?.id ? `/applications/${initialData.id}` : '/applications'}>
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {isEditing ? 'Edit Application' : 'Add New Application'}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {isEditing ? 'Update the details for this application.' : 'Save a new job application to your tracker.'}
+            </p>
+          </div>
         </div>
+
+        {!isEditing && (
+          <ImportApplicationsDialog
+            triggerVariant="outline"
+            triggerSize="sm"
+            triggerLabel="Import CSV / Sheet"
+          />
+        )}
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
