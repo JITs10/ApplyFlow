@@ -122,6 +122,63 @@ export function ImportApplicationsDialog({
     setIsImporting(false)
   }
 
+  const submitImportRows = async (
+    rowsToImport: ImportPreviewRow[],
+    shouldSkipDuplicates: boolean
+  ) => {
+    if (rowsToImport.length === 0) {
+      toast.error('Select at least one valid row to import.')
+      return
+    }
+
+    setIsImporting(true)
+    try {
+      const result = await importApplicationsAction({
+        rows: rowsToImport.map((r) => ({
+          company: r.company,
+          jobTitle: r.jobTitle,
+          platform: r.platform || undefined,
+          status: r.status,
+          applicationDate: r.applicationDate || undefined,
+          jobUrl: r.jobUrl || undefined,
+          location: r.location || undefined,
+          workMode: r.workMode || undefined,
+          salaryMin: r.salaryMin || undefined,
+          salaryMax: r.salaryMax || undefined,
+          currency: r.currency || 'INR',
+          nextFollowUpAt: r.nextFollowUpAt || undefined,
+          contactName: r.contactName || undefined,
+          contactEmail: r.contactEmail || undefined,
+          generalNotes: r.generalNotes || undefined,
+        })),
+        skipDuplicates: shouldSkipDuplicates,
+      })
+
+      if (!result.success) {
+        if (result.error === GUEST_RESTRICTION_ERROR) {
+          showGuestSignInWarning(result.message)
+        } else {
+          setErrorMessage(result.error)
+          toast.error(result.error)
+        }
+        return
+      }
+
+      const skippedMsg =
+        result.skippedDuplicatesCount > 0
+          ? ` (${result.skippedDuplicatesCount} duplicate${result.skippedDuplicatesCount === 1 ? '' : 's'} skipped)`
+          : ''
+      toast.success(`Imported ${result.importedCount} application${result.importedCount === 1 ? '' : 's'}${skippedMsg}.`)
+      setOpen(false)
+      resetDialogState()
+      router.refresh()
+    } catch {
+      toast.error('Import failed unexpectedly. Please try again.')
+    } finally {
+      setIsImporting(false)
+    }
+  }
+
   const processCsvText = async (csvText: string) => {
     const parsed = parseSpreadsheetCsv(csvText)
     if (!parsed.ok) {
@@ -213,6 +270,7 @@ export function ImportApplicationsDialog({
       nextMapping[field] = Number(value)
     }
     setMapping(nextMapping)
+    setErrorMessage(null)
     setPreviewRows(
       buildImportPreviewRows(parsedSheet.rawRows, nextMapping, existingKeys, skipDuplicates)
     )
@@ -259,60 +317,22 @@ export function ImportApplicationsDialog({
   }
 
   const selectedRows = previewRows.filter((r) => r.included && !r.error)
+  const directEligibleRows = previewRows.filter(
+    (r) => !r.error && !(skipDuplicates && r.duplicateReason)
+  )
+  const validRows = previewRows.filter((r) => !r.error)
+  const allValidSelected = validRows.length > 0 && validRows.every((r) => r.included)
   const duplicateCount = previewRows.filter((r) => r.duplicateReason !== null).length
   const invalidCount = previewRows.filter((r) => r.error !== null).length
 
+  const handleToggleAllRows = (checked: boolean) => {
+    setPreviewRows((prev) =>
+      prev.map((row) => (row.error ? row : { ...row, included: checked }))
+    )
+  }
+
   const handleConfirmImport = async () => {
-    if (selectedRows.length === 0) {
-      toast.error('Select at least one valid row to import.')
-      return
-    }
-
-    setIsImporting(true)
-    try {
-      const result = await importApplicationsAction({
-        rows: selectedRows.map((r) => ({
-          company: r.company,
-          jobTitle: r.jobTitle,
-          platform: r.platform || undefined,
-          status: r.status,
-          applicationDate: r.applicationDate || undefined,
-          jobUrl: r.jobUrl || undefined,
-          location: r.location || undefined,
-          workMode: r.workMode || undefined,
-          salaryMin: r.salaryMin || undefined,
-          salaryMax: r.salaryMax || undefined,
-          currency: r.currency || 'INR',
-          nextFollowUpAt: r.nextFollowUpAt || undefined,
-          contactName: r.contactName || undefined,
-          contactEmail: r.contactEmail || undefined,
-          generalNotes: r.generalNotes || undefined,
-        })),
-        skipDuplicates,
-      })
-
-      if (!result.success) {
-        if (result.error === GUEST_RESTRICTION_ERROR) {
-          showGuestSignInWarning(result.message)
-        } else {
-          toast.error(result.error)
-        }
-        return
-      }
-
-      const skippedMsg =
-        result.skippedDuplicatesCount > 0
-          ? ` (${result.skippedDuplicatesCount} duplicate${result.skippedDuplicatesCount === 1 ? '' : 's'} skipped)`
-          : ''
-      toast.success(`Imported ${result.importedCount} application${result.importedCount === 1 ? '' : 's'}${skippedMsg}.`)
-      setOpen(false)
-      resetDialogState()
-      router.refresh()
-    } catch {
-      toast.error('Import failed unexpectedly. Please try again.')
-    } finally {
-      setIsImporting(false)
-    }
+    await submitImportRows(selectedRows, skipDuplicates)
   }
 
   return (
@@ -493,6 +513,13 @@ export function ImportApplicationsDialog({
               </div>
             </div>
 
+            {errorMessage && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs text-destructive flex items-center gap-2">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
             {parsedSheet.truncated && (
               <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -534,7 +561,15 @@ export function ImportApplicationsDialog({
               <table className="w-full text-xs border-collapse">
                 <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur border-b text-left text-muted-foreground">
                   <tr>
-                    <th className="p-2 w-8">Use</th>
+                    <th className="p-2 w-8 text-center">
+                      <input
+                        type="checkbox"
+                        checked={allValidSelected}
+                        disabled={validRows.length === 0}
+                        onChange={(e) => handleToggleAllRows(e.target.checked)}
+                        title="Select or unselect all valid rows"
+                      />
+                    </th>
                     <th className="p-2 min-w-[140px]">Company *</th>
                     <th className="p-2 min-w-[160px]">Role / Job Title *</th>
                     <th className="p-2 min-w-[110px]">Platform</th>
@@ -638,19 +673,32 @@ export function ImportApplicationsDialog({
               </table>
             </div>
 
-            <DialogFooter className="pt-2">
+            <DialogFooter className="pt-2 flex-wrap gap-2 sm:justify-between">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button
-                type="button"
-                onClick={handleConfirmImport}
-                disabled={isImporting || selectedRows.length === 0}
-                className="gap-2"
-              >
-                {isImporting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Import {selectedRows.length} Application{selectedRows.length === 1 ? '' : 's'}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => submitImportRows(directEligibleRows, skipDuplicates)}
+                  disabled={isImporting || directEligibleRows.length === 0}
+                  title="Save all valid rows immediately without manually selecting rows"
+                  className="gap-2"
+                >
+                  {isImporting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Upload without selection ({directEligibleRows.length})
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleConfirmImport}
+                  disabled={isImporting || selectedRows.length === 0}
+                  className="gap-2"
+                >
+                  {isImporting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Import Selected ({selectedRows.length})
+                </Button>
+              </div>
             </DialogFooter>
           </div>
         )}
