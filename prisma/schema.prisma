@@ -89,6 +89,7 @@ model Application {
   user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   company         String
   jobTitle        String
+  platform        String?
   description     String?
   jobUrl          String?
   location        String?
@@ -111,6 +112,7 @@ model Application {
 
   @@index([userId])
   @@index([userId, status])
+  @@index([userId, platform])
   @@index([userId, applicationDate])
   @@index([userId, nextFollowUpAt])
 }

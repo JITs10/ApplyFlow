@@ -11,6 +11,7 @@ export function escapeCsvField(val: unknown): string {
 export interface ApplicationExportItem {
   company: string
   jobTitle: string
+  platform?: string | null
   status: string
   location?: string | null
   workMode?: string | null
@@ -29,6 +30,7 @@ export interface ApplicationExportItem {
 export const CSV_HEADERS = [
   'Company',
   'Job Title',
+  'Platform',
   'Status',
   'Location',
   'Work Mode',
@@ -56,6 +58,7 @@ export function generateApplicationsCsv(applications: ApplicationExportItem[]): 
   const rows = applications.map((app) => [
     escapeCsvField(app.company),
     escapeCsvField(app.jobTitle),
+    escapeCsvField(app.platform || ''),
     escapeCsvField(app.status),
     escapeCsvField(app.location || ''),
     escapeCsvField(app.workMode || ''),

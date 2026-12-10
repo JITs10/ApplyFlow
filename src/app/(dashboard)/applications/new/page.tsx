@@ -14,11 +14,16 @@ export default async function NewApplicationPage() {
   const user = await requireUser()
   const isGuest = isGuestUser(user.email)
 
-  const resumes = await db.resume.findMany({
-    where: { userId: user.id },
-    select: { id: true, fileName: true },
-    orderBy: { createdAt: 'desc' },
-  })
+  let resumes: Array<{ id: string; fileName: string }> = []
+  try {
+    resumes = await db.resume.findMany({
+      where: { userId: user.id },
+      select: { id: true, fileName: true },
+      orderBy: { createdAt: 'desc' },
+    })
+  } catch (err) {
+    console.warn('NewApplicationPage resume query failed or DB offline, using empty list:', err)
+  }
 
   return (
     <div className="space-y-6">

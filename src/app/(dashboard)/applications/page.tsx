@@ -16,6 +16,7 @@ import { PaginationControls } from '@/components/applications/PaginationControls
 import { formatDate } from '@/lib/utils'
 import { Plus, Briefcase, ChevronRight, SearchX, Download, Sparkles, Kanban } from 'lucide-react'
 import { seedDemoDataAction } from '@/actions/demo'
+import { ImportApplicationsDialog } from '@/components/applications/ImportApplicationsDialog'
 import type { ApplicationStatus, Prisma } from '@prisma/client'
 
 export const metadata = {
@@ -66,6 +67,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
     where.OR = [
       { company: { contains: q, mode: 'insensitive' } },
       { jobTitle: { contains: q, mode: 'insensitive' } },
+      { platform: { contains: q, mode: 'insensitive' } },
       { location: { contains: q, mode: 'insensitive' } },
     ]
   }
@@ -134,6 +136,8 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
             </Button>
           )}
 
+          <ImportApplicationsDialog triggerVariant="outline" />
+
           <Button asChild className="gap-2">
             <Link href="/applications/new">
               <Plus className="h-4 w-4" />
@@ -167,6 +171,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
                 Add First Application
               </Link>
             </Button>
+            <ImportApplicationsDialog triggerVariant="outline" triggerSize="sm" triggerLabel="Import CSV / Sheet" />
           </div>
         </div>
       ) : (
@@ -215,7 +220,10 @@ export default async function ApplicationsPage({ searchParams }: PageProps) {
                             </span>
                             <div className="min-w-0">
                               <span className="font-semibold text-foreground block truncate">{app.company}</span>
-                              <span className="text-xs text-muted-foreground block truncate">{app.jobTitle}</span>
+                              <span className="text-xs text-muted-foreground block truncate">
+                                {app.jobTitle}
+                                {app.platform ? ` • ${app.platform}` : ''}
+                              </span>
                             </div>
                           </Link>
                         </TableCell>

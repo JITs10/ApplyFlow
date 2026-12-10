@@ -58,6 +58,7 @@ export function ApplicationForm({
     defaultValues: initialData || {
       company: '',
       jobTitle: '',
+      platform: '',
       description: '',
       jobUrl: '',
       location: '',
@@ -236,17 +237,31 @@ export function ApplicationForm({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="jobUrl">Job Posting URL</Label>
-              <Input
-                id="jobUrl"
-                type="url"
-                placeholder="https://linkedin.com/jobs/view/..."
-                {...register('jobUrl')}
-              />
-              {errors.jobUrl && (
-                <p className="text-xs text-destructive">{errors.jobUrl.message}</p>
-              )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="jobUrl">Job Posting URL</Label>
+                <Input
+                  id="jobUrl"
+                  type="url"
+                  placeholder="https://linkedin.com/jobs/view/..."
+                  {...register('jobUrl')}
+                />
+                {errors.jobUrl && (
+                  <p className="text-xs text-destructive">{errors.jobUrl.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="platform">Platform / Source</Label>
+                <Input
+                  id="platform"
+                  placeholder="e.g. LinkedIn, Wellfound, Internshala, Direct"
+                  {...register('platform')}
+                />
+                {errors.platform && (
+                  <p className="text-xs text-destructive">{errors.platform.message}</p>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>

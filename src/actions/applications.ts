@@ -23,6 +23,7 @@ export async function createApplication(input: ApplicationInput) {
       userId: user.id,
       company: validated.company,
       jobTitle: validated.jobTitle,
+      platform: validated.platform || null,
       description: validated.description || null,
       jobUrl: validated.jobUrl || null,
       location: validated.location || null,
@@ -90,6 +91,7 @@ export async function updateApplication(id: string, input: ApplicationInput) {
     data: {
       company: validated.company,
       jobTitle: validated.jobTitle,
+      platform: validated.platform || null,
       description: validated.description || null,
       jobUrl: validated.jobUrl || null,
       location: validated.location || null,

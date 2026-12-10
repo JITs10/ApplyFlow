@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { User, Mail, Download, ShieldCheck, Database, HardDrive, FileText, Briefcase } from 'lucide-react'
+import { ImportApplicationsDialog } from '@/components/applications/ImportApplicationsDialog'
 
 export const metadata = {
   title: 'Settings — ApplyFlow',
@@ -116,23 +117,26 @@ export default async function SettingsPage() {
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Download className="h-4 w-4 text-primary" />
-            Data Export & Backup
+            Data Import & Export
           </CardTitle>
           <CardDescription>
-            Download your job applications, interview timelines, and notes as a spreadsheet.
+            Import applications from CSV/Google Sheets or download your tracker as a spreadsheet.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Download all your applications, interview timelines, recruiter contact details, salary info, and notes into a CSV file compatible with Microsoft Excel, Apple Numbers, and Google Sheets.
+            Download all your applications, interview timelines, recruiter contact details, salary info, and notes into a CSV file compatible with Microsoft Excel, Apple Numbers, and Google Sheets, or import an existing tracker sheet.
           </p>
 
-          <Button asChild className="gap-2">
-            <a href="/api/applications/export" download>
-              <Download className="h-4 w-4" />
-              Download All Applications (.csv)
-            </a>
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild className="gap-2">
+              <a href="/api/applications/export" download>
+                <Download className="h-4 w-4" />
+                Download All Applications (.csv)
+              </a>
+            </Button>
+            <ImportApplicationsDialog triggerVariant="outline" triggerLabel="Import CSV / Google Sheet" />
+          </div>
         </CardContent>
       </Card>
     </div>

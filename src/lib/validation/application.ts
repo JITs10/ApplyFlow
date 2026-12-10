@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const applicationSchema = z.object({
   company: z.string().trim().min(1, 'Company name is required'),
   jobTitle: z.string().trim().min(1, 'Job title is required'),
+  platform: z.string().trim().max(60).optional(),
   description: z.string().optional(),
   jobUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   location: z.string().optional(),

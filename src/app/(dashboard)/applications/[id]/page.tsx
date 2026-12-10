@@ -61,9 +61,14 @@ export default async function ApplicationDetailPage({ params }: Props) {
             </Link>
           </Button>
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl font-bold tracking-tight">{application.company}</h1>
               <StatusBadge status={application.status} />
+              {application.platform && (
+                <span className="inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  {application.platform}
+                </span>
+              )}
             </div>
             <p className="text-lg text-muted-foreground">{application.jobTitle}</p>
           </div>

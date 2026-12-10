@@ -44,6 +44,7 @@ export default async function EditApplicationPage({ params }: Props) {
     id: application.id,
     company: application.company,
     jobTitle: application.jobTitle,
+    platform: application.platform || '',
     description: application.description || '',
     jobUrl: application.jobUrl || '',
     location: application.location || '',

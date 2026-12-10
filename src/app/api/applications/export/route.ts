@@ -18,6 +18,7 @@ export async function GET() {
   const exportData = applications.map((app) => ({
     company: app.company,
     jobTitle: app.jobTitle,
+    platform: app.platform,
     status: app.status,
     location: app.location,
     workMode: app.workMode,
